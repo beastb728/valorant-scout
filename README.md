@@ -10,8 +10,9 @@ Work in progress. What works so far:
 
 - `list_c9_matches.py`: every map, score and result for a team.
 - `operator_kills.py`: every kill a team made with the Operator (or any weapon), with map, round, side, both players' positions and whether it was the round's opening kill.
+- `heatmap.py`: draws those kills on each map's minimap, with a density heatmap of where the killer stood, where the victim died, and opening kills highlighted.
 
-Coming next: map heatmaps of sniper positions, a Streamlit dashboard and a one-page scouting report.
+Coming next: a Streamlit dashboard and a one-page scouting report.
 
 ## Setup
 
@@ -41,7 +42,10 @@ If the data lives somewhere else, set `STL_DATA_DIR` to its path.
 python list_c9_matches.py --team "Cloud9"
 python operator_kills.py --team "Cloud9" --csv output/c9_operator.csv
 python operator_kills.py --team "Cloud9 GC" --weapon outlaw
+python heatmap.py output/c9_operator.csv --player OXY
 ```
+
+Map images and the coordinate transform come from [valorant-api.com](https://valorant-api.com). They are downloaded on first run into `.cache/`, which git ignores.
 
 Files written to `output/` are derived from the licensed data and are ignored by git.
 

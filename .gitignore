@@ -13,3 +13,6 @@ stl-hackathon-2026-grid-starter/
 
 # Files derived from the licensed data
 output/
+
+# Downloaded map images (Riot assets, fetched at runtime)
+.cache/
