@@ -121,8 +121,8 @@ assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
 ## Upload checklist
 
 - [ ] Length under 3:00 (the script runs about 2:45; cut scene 6 first if over).
-- [ ] Uploaded to YouTube as **Public** or **Unlisted** (both are viewable by judges;
-      private is not).
+- [ ] Uploaded to YouTube as **Public**. Devpost rejects unlisted, private and
+      password-protected videos, and only the first 3 minutes are reviewed.
 - [ ] Description has the repo link and the Riot disclaimer above.
 - [ ] PyCharm is visible on screen at least once.
 - [ ] No personal browser tabs, notifications or other accounts visible.
