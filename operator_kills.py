@@ -60,7 +60,8 @@ def kills_in_series(series_id, feed_path, team_ids, weapon, game_maps):
         if e["type"] != "player-killed-player":
             continue
         killer, victim = e["actor"]["state"], e["target"]["state"]
-        if killer.get("teamId") not in team_ids or kill_weapon(e) != weapon:
+        weapon_used = kill_weapon(e)
+        if killer.get("teamId") not in team_ids or (weapon and weapon_used != weapon):
             continue
         game_id, round_no, opening = round_info(e, killer["teamId"], killer["id"])
         if game_id not in game_maps:
@@ -72,6 +73,7 @@ def kills_in_series(series_id, feed_path, team_ids, weapon, game_maps):
             "game_id": game_id,
             "map": game_maps[game_id],
             "round": round_no,
+            "weapon": weapon_used,
             "time": occurred_at,
             "killer": killer.get("name"),
             "killer_side": killer.get("side"),
@@ -83,6 +85,40 @@ def kills_in_series(series_id, feed_path, team_ids, weapon, game_maps):
             "opening_kill": opening,
         })
     return kills
+
+
+def team_games(team_ids):
+    """Valid maps a team played: {game_id: map name} and the set of their series IDs."""
+    game_maps, team_series = {}, set()
+    for g in read_csv(DATA_DIR / "meta" / "games.csv"):
+        if g["title"] == "val" and g["session_valid"].lower() == "true" and team_ids & {g["team1_id"], g["team2_id"]}:
+            game_maps[g["game_id"]] = g["map"]
+            team_series.add(g["series_id"])
+    return game_maps, team_series
+
+
+def collect_kills(team_ids, weapon=None, series_id=None, progress=None):
+    """Every kill by the team (with one weapon, or all weapons if weapon is None).
+
+    Returns (kills, series_rows). progress(i, total, series_row) is called before
+    each match file is read, so a CLI or dashboard can show progress.
+    """
+    game_maps, team_series = team_games(team_ids)
+    if series_id:
+        team_series &= {series_id}
+    series_rows = [s for s in read_csv(DATA_DIR / "val" / "series.csv") if s["series_id"] in team_series]
+    series_rows.sort(key=lambda s: s["scheduled_start"])
+
+    kills = []
+    for i, s in enumerate(series_rows, 1):
+        if progress:
+            progress(i, len(series_rows), s)
+        kills += kills_in_series(s["series_id"], DATA_DIR / s["file"], team_ids, weapon, game_maps)
+    return kills, series_rows
+
+
+def _print_progress(i, total, s):
+    print(f"[{i}/{total}] reading series {s['series_id']} ({s['teams']})", file=sys.stderr)
 
 
 def main():
@@ -97,25 +133,9 @@ def main():
     if not team_ids:
         sys.exit(f'No VALORANT team named "{args.team}" in meta/teams.csv')
 
-    # Valid maps this team played, so we can name maps and skip abandoned ones.
-    game_maps, team_series = {}, set()
-    for g in read_csv(DATA_DIR / "meta" / "games.csv"):
-        if g["title"] == "val" and g["session_valid"].lower() == "true" and team_ids & {g["team1_id"], g["team2_id"]}:
-            game_maps[g["game_id"]] = g["map"]
-            team_series.add(g["series_id"])
-
-    if args.series:
-        if args.series not in team_series:
-            sys.exit(f"{args.team} has no valid games in series {args.series}")
-        team_series = {args.series}
-
-    series_rows = [s for s in read_csv(DATA_DIR / "val" / "series.csv") if s["series_id"] in team_series]
-    series_rows.sort(key=lambda s: s["scheduled_start"])
-
-    all_kills = []
-    for i, s in enumerate(series_rows, 1):
-        print(f"[{i}/{len(series_rows)}] reading series {s['series_id']} ({s['teams']})", file=sys.stderr)
-        all_kills += kills_in_series(s["series_id"], DATA_DIR / s["file"], team_ids, args.weapon, game_maps)
+    all_kills, series_rows = collect_kills(team_ids, args.weapon, args.series, progress=_print_progress)
+    if args.series and not series_rows:
+        sys.exit(f"{args.team} has no valid games in series {args.series}")
 
     print(f"\n{args.team}: {len(all_kills)} {args.weapon} kills in {len(series_rows)} series\n")
     if not all_kills:

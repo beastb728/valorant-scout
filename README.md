@@ -12,7 +12,9 @@ Work in progress. What works so far:
 - `operator_kills.py`: every kill a team made with the Operator (or any weapon), with map, round, side, both players' positions and whether it was the round's opening kill.
 - `heatmap.py`: draws those kills on each map's minimap, with a density heatmap of where the killer stood, where the victim died, and opening kills highlighted.
 
-Coming next: a Streamlit dashboard and a one-page scouting report.
+- `app.py`: a Streamlit dashboard. Pick any team and weapon, filter by event and side, and see headline numbers, player and map tables, an interactive minimap with hover details, and a full kill log.
+
+Coming next: a one-page scouting report export.
 
 ## Setup
 
@@ -37,6 +39,16 @@ pip install -r requirements.txt
 If the data lives somewhere else, set `STL_DATA_DIR` to its path.
 
 ## Usage
+
+Dashboard:
+
+```bash
+streamlit run app.py
+```
+
+The first time you open a team, its matches are read (about 1 to 2 seconds per match) and cached in `output/cache/`, so later loads are instant.
+
+Command line:
 
 ```bash
 python list_c9_matches.py --team "Cloud9"
