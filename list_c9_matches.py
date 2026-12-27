@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import csv
+import re
 import sys
 from collections import defaultdict
 
@@ -29,13 +30,16 @@ def find_team_ids(team_name):
     are different teams. IDs are what we join on, since names can change.
     """
     wanted = team_name.strip().lower()
-    ids = set()
-    for row in read_csv(DATA_DIR / "meta" / "teams.csv"):
-        if row["title"] != "val":
-            continue
-        names = [row["name"]] + [n for n in row["other_names"].split("; ") if n]
-        if any(n.strip().lower() == wanted for n in names):
-            ids.add(row["team_id"])
+    rows = [r for r in read_csv(DATA_DIR / "meta" / "teams.csv") if r["title"] == "val"]
+
+    def names(row):
+        return [row["name"]] + [n for n in row["other_names"].split("; ") if n]
+
+    ids = {r["team_id"] for r in rows if any(n.strip().lower() == wanted for n in names(r))}
+    if not ids:
+        # GRID sometimes adds a number, e.g. "LOUD (1)". Accept the name without it.
+        ids = {r["team_id"] for r in rows
+               if any(re.sub(r"\s*\(\d+\)$", "", n.strip()).lower() == wanted for n in names(r))}
     return ids
 
 

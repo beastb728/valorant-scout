@@ -63,3 +63,14 @@ def to_minimap(map_name, x, y):
     u = y * info["xMultiplier"] + info["xScalarToAdd"]
     v = x * info["yMultiplier"] + info["yScalarToAdd"]
     return u, v
+
+
+def callout_name(map_name, x, y):
+    """Name of the nearest map callout to a game position, e.g. "B Site" or "Mid Courtyard"."""
+    callouts = map_info(map_name).get("callouts") or []
+    if not callouts:
+        return None
+    best = min(callouts, key=lambda c: (c["location"]["x"] - x) ** 2 + (c["location"]["y"] - y) ** 2)
+    region, sup = best["regionName"], best["superRegionName"]
+    # Avoid "A A Main" when the region name already starts with its area.
+    return region if region.lower().split()[0] == sup.lower().split()[0] else f"{sup} {region}"

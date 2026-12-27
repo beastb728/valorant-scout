@@ -21,6 +21,7 @@ from config import DATA_DIR
 from list_c9_matches import read_csv
 from minimap import map_image_path, to_minimap
 from operator_kills import collect_kills
+from report import findings, report_bytes
 
 ROOT = pathlib.Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "output" / "cache"
@@ -168,7 +169,18 @@ c1, c2, c3, c4 = st.columns(4)
 c1.metric(f"{weapon.title()} kills", len(kills))
 c2.metric("Opening kills", int(kills["opening_kill"].astype(bool).sum()))
 c3.metric("Main player", top.index[0], f"{top.iloc[0] / len(kills):.0%} of kills", delta_color="off")
-c4.metric(f"Share of team kills", f"{len(kills) / max(team_kills_total, 1):.1%}")
+c4.metric("Share of team kills", f"{len(kills) / max(team_kills_total, 1):.1%}")
+
+with st.expander("Key findings", expanded=True):
+    for line in findings(kills, team_name, weapon, team_kills_total):
+        st.markdown(f"- {line}")
+
+with st.sidebar:
+    st.divider()
+    pdf = report_bytes(team_name, weapon, kills, team_kills_total,
+                       all_kills[all_kills["event"].isin(chosen_events)]["series_id"].nunique(), sorted(chosen_events))
+    st.download_button("Download scouting report (PDF)", data=pdf, mime="application/pdf",
+                       file_name=f"{team_name.replace(' ', '_')}_{weapon}_report.pdf", width="stretch")
 
 left, right = st.columns([3, 2])
 

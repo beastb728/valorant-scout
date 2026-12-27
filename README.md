@@ -12,9 +12,8 @@ Work in progress. What works so far:
 - `operator_kills.py`: every kill a team made with the Operator (or any weapon), with map, round, side, both players' positions and whether it was the round's opening kill.
 - `heatmap.py`: draws those kills on each map's minimap, with a density heatmap of where the killer stood, where the victim died, and opening kills highlighted.
 
-- `app.py`: a Streamlit dashboard. Pick any team and weapon, filter by event and side, and see headline numbers, player and map tables, an interactive minimap with hover details, and a full kill log.
-
-Coming next: a one-page scouting report export.
+- `app.py`: a Streamlit dashboard. Pick any team and weapon, filter by event and side, and see key findings, headline numbers, player and map tables, an interactive minimap with hover details, and a full kill log.
+- `report.py`: a one-page PDF scouting report with plain-sentence findings (main player, side split, opening-kill rate, top maps and the most-used spot on each, named by map callout), player and map tables, and heatmaps of the top three maps. The dashboard has a download button for it.
 
 ## Setup
 
@@ -55,9 +54,10 @@ python list_c9_matches.py --team "Cloud9"
 python operator_kills.py --team "Cloud9" --csv output/c9_operator.csv
 python operator_kills.py --team "Cloud9 GC" --weapon outlaw
 python heatmap.py output/c9_operator.csv --player OXY
+python report.py --team "Cloud9" --weapon operator
 ```
 
-Map images and the coordinate transform come from [valorant-api.com](https://valorant-api.com). They are downloaded on first run into `.cache/`, which git ignores.
+Map images, callout names and the coordinate transform come from [valorant-api.com](https://valorant-api.com). They are downloaded on first run into `.cache/`, which git ignores.
 
 Files written to `output/` are derived from the licensed data and are ignored by git.
 

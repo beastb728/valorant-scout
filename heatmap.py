@@ -37,7 +37,12 @@ def load_kills(csv_path, player=None, map_name=None):
     return [r for r in rows if r["killer_x"] and r["victim_x"]]
 
 
-def draw_map(map_name, kills, title, out_path):
+def draw_on_ax(ax, map_name, kills, legend=True, scale=1.0):
+    """Draw one map's minimap and its kills onto a matplotlib axis.
+
+    kills is a list of dicts with killer_x/y, victim_x/y and opening_kill
+    (values may be strings from a CSV or numbers/bools from pandas).
+    """
     img = mpimg.imread(map_image_path(map_name))
     h, w = img.shape[:2]
 
@@ -47,29 +52,33 @@ def draw_map(map_name, kills, title, out_path):
 
     killers = np.array([px(k["killer_x"], k["killer_y"]) for k in kills])
     victims = np.array([px(k["victim_x"], k["victim_y"]) for k in kills])
-    opening = np.array([k["opening_kill"] == "True" for k in kills])
+    opening = np.array([str(k["opening_kill"]) == "True" for k in kills])
 
-    fig, ax = plt.subplots(figsize=(8, 8), dpi=120)
     ax.imshow(img, extent=(0, w, h, 0))
-
     if len(killers) >= 3:
-        # Density of killer positions, so clusters stand out even with overlapping dots.
+        # Smooth density of killer positions, so clusters stand out even with overlapping dots.
         density = _gaussian_density(killers, w, h)
         density = np.ma.masked_where(density < density.max() * 0.12, density)
         ax.imshow(density, extent=(0, w, h, 0), cmap="inferno", alpha=0.6, interpolation="bilinear")
 
     for (kx, ky), (vx, vy) in zip(killers, victims):
-        ax.plot([kx, vx], [ky, vy], color="white", alpha=0.25, linewidth=0.8)
-    ax.scatter(victims[:, 0], victims[:, 1], marker="x", s=28, color="#ff4655", linewidths=1.4, label="victim died")
-    ax.scatter(killers[~opening, 0], killers[~opening, 1], s=34, color="#00e5ff", edgecolors="black", linewidths=0.5, label="killer stood")
+        ax.plot([kx, vx], [ky, vy], color="white", alpha=0.25, linewidth=0.8 * scale)
+    ax.scatter(victims[:, 0], victims[:, 1], marker="x", s=28 * scale, color="#ff4655", linewidths=1.4 * scale, label="victim died")
+    ax.scatter(killers[~opening, 0], killers[~opening, 1], s=34 * scale, color="#00e5ff", edgecolors="black", linewidths=0.5, label="killer stood")
     if opening.any():
-        ax.scatter(killers[opening, 0], killers[opening, 1], s=70, marker="*", color="#ffd700", edgecolors="black", linewidths=0.5, label="opening kill")
+        ax.scatter(killers[opening, 0], killers[opening, 1], s=70 * scale, marker="*", color="#ffd700", edgecolors="black", linewidths=0.5, label="opening kill")
 
     ax.set_xlim(0, w)
     ax.set_ylim(h, 0)
     ax.axis("off")
+    if legend:
+        ax.legend(loc="lower left", fontsize=8 * scale, framealpha=0.8)
+
+
+def draw_map(map_name, kills, title, out_path):
+    fig, ax = plt.subplots(figsize=(8, 8), dpi=120)
+    draw_on_ax(ax, map_name, kills)
     ax.set_title(title, fontsize=12)
-    ax.legend(loc="lower left", fontsize=8, framealpha=0.8)
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
