@@ -81,7 +81,9 @@ to a density grid, which is masked to stay transparent where there are no kills.
 
 ## Built with
 
-Python 3.10, pandas, numpy, zstandard, matplotlib, Plotly, Streamlit, PyCharm.
+Python 3.10, pandas, numpy, zstandard, matplotlib, Plotly, Streamlit.
+PyCharm: project, interpreter and shared run configurations (`.idea/`, `.run/`), so
+the dashboard and report run with one click after opening the repo.
 Map images, callouts and coordinate transforms from valorant-api.com.
 
 ## Legal
