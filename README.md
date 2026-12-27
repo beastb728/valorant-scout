@@ -6,7 +6,7 @@ It reads professional match data from GRID and answers questions a coach asks be
 
 ## Status
 
-Work in progress. What works so far:
+Complete for submission. What's included:
 
 - `list_c9_matches.py`: every map, score and result for a team.
 - `operator_kills.py`: every kill a team made with the Operator (or any weapon), with map, round, side, both players' positions and whether it was the round's opening kill.
@@ -44,7 +44,9 @@ If the data lives somewhere else, set `STL_DATA_DIR` to its path.
 
 ## Usage
 
-Dashboard:
+In PyCharm: open the folder, select the `.venv` interpreter if asked, then pick **Dashboard** or **Report Cloud9** from the run menu and press Run.
+
+Dashboard from a terminal:
 
 ```bash
 streamlit run app.py
