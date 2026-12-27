@@ -15,6 +15,11 @@ Work in progress. What works so far:
 - `app.py`: a Streamlit dashboard. Pick any team and weapon, filter by event and side, and see key findings, headline numbers, player and map tables, an interactive minimap with hover details, and a full kill log.
 - `report.py`: a one-page PDF scouting report with plain-sentence findings (main player, side split, opening-kill rate, top maps and the most-used spot on each, named by map callout), player and map tables, and heatmaps of the top three maps. The dashboard has a download button for it.
 
+## Write-ups
+
+- `SUBMISSION.md`: project description, methodology and limitations.
+- `DEMO_SCRIPT.md`: the demo video script.
+
 ## Setup
 
 The match data is not in this repository. It is licensed for the hackathon only and must not be redistributed. Clone it next to this project:
