@@ -16,3 +16,4 @@ output/
 
 # Downloaded map images (Riot assets, fetched at runtime)
 .cache/
+.claude/
